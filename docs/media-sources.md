@@ -21,3 +21,12 @@ The homepage retains its existing handshake footage. Its source is unchanged by 
 - Derivative: `assets/video/recruitment-indian-meeting-20261028.mp4`, 10 seconds from 00:01, 960×540, 24 fps, H.264 CRF 28, silent, fast-start. Approximately 451 KB.
 - Poster: `assets/photos/recruitment-indian-meeting-poster.jpg`, matching frame geometry.
 - Replaces the earlier interview film in the recruitment tab. Both media views now share a fixed responsive frame so switching panels or loading video does not resize the card. Stock footage is illustrative, not a Quantum Leaps client or endorsement.
+
+## Founder Voice editorial-network background — 5 November 2026
+
+- Original motion graphic created locally for Quantum Leaps with the repository's own fonts. No reference artwork or footage was copied.
+- User-provided visual direction: [Smart City Digital Twin Dashboard](https://dribbble.com/shots/26044370-Smart-City-Digital-Twin-Dashboard-Real-Time-Urban-Control). Adapted the concept of isometric depth and floating interface panels to an editorial network of paper/post stacks.
+- Reproducible source: `scripts/render-founder-background.py` (Pillow and FFmpeg; build-time only).
+- Output: `assets/video/founder-editorial-network-20261105.mp4`, 1280×720, 24 fps, 10-second silent H.264 loop, fast-start; matching JPEG poster.
+- Used only behind the Founder Voice hero. The original foreground photo is restored. Existing motion handling pauses video offscreen, in a hidden page, under reduced-motion settings or data-saver preferences.
+- Fictional decorative scene; no live account data, analytics or publishing functionality is represented.

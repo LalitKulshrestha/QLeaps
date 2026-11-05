@@ -5,12 +5,7 @@ const links = [
   {
     href: '/services/',
     label: 'Services',
-    active: [
-      '/services/',
-      '/people-setup/',
-      '/hiring-support/',
-      '/founder-voice/',
-    ].includes(path),
+    active: ['/services/', '/people-setup/', '/hiring-support/'].includes(path),
   },
   {
     href: '/recruitment/',
@@ -22,6 +17,11 @@ const links = [
       '/specialisms/',
       '/how-we-work/',
     ].includes(path),
+  },
+  {
+    href: '/founder-voice/',
+    label: 'Founder Voice',
+    active: path === '/founder-voice/',
   },
   {
     href: '/knowledge/',

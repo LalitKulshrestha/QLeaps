@@ -187,9 +187,9 @@ export const services = [
     name: 'Founder Voice',
     audience: 'For companies',
     label: 'By Quantum Leaps',
-    headline: 'Your thinking.\nIn your own voice.',
+    headline: 'Your ideas.\nIn your own voice.',
     summary:
-      'Turn what you believe, build and learn into content that sounds like you. Give people a clear reason to follow, trust and join your company.',
+      'LinkedIn ghostwriting and newsletters shaped around your thinking, with research, fact checks and your approval. Start with a free sample post.',
     image: '/assets/photos/founder-voice-narrative.jpg',
     imageWidth: 1200,
     imageHeight: 896,

@@ -614,6 +614,16 @@ export function initForms() {
             'form_type',
             isFeedback ? 'Editorial Feedback' : 'Contact Inquiry',
           );
+          if (form.dataset.enquiry === 'founder-sample') {
+            context =
+              'Founder Voice sample request\n' +
+              'LinkedIn: ' +
+              form.elements.linkedin.value.trim() +
+              '\n' +
+              'Company website: ' +
+              form.elements.website.value.trim() +
+              '\n\n';
+          }
           payload.set('message', context + textControl.value.trim());
           if (backendReady) payload.set('action', 'contact');
         }

@@ -3294,15 +3294,17 @@ footer a {
     color 0.2s,
     padding 0.2s;
 }
-.move-options button span {
-  font-size: 20px;
+.move-options button .arrow-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
   color: #64748b;
   transition: transform 0.2s;
 }
 .move-options button[aria-pressed='true'] {
   color: #2563eb;
 }
-.move-options button[aria-pressed='true'] span {
+.move-options button[aria-pressed='true'] .arrow-icon {
   color: #2563eb;
   transform: rotate(45deg);
 }
@@ -3387,8 +3389,8 @@ footer a {
   position: absolute;
   right: 8px;
   bottom: 2px;
-  font-size: 220px;
-  line-height: 1;
+  width: 220px;
+  height: 220px;
   color: rgba(37, 99, 235, 0.05);
   z-index: -1;
   pointer-events: none;

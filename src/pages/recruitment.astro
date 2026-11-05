@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import Arrow from '../components/Arrow.astro';
 import legacyPages from '../data/legacy-pages.json';
 import pageStyle from '../styles/pages/recruitment.css?url';
 const page = legacyPages['recruitment'];
@@ -914,13 +915,13 @@ const page = legacyPages['recruitment'];
           aria-label="Choose a hiring situation"
         >
           <button type="button" data-move="account" aria-pressed="true"
-            >We won new business <span aria-hidden="true">↗</span></button
+            >We won new business <Arrow diagonal /></button
           >
           <button type="button" data-move="specialist" aria-pressed="false"
-            >We need a specialist <span aria-hidden="true">↗</span></button
+            >We need a specialist <Arrow diagonal /></button
           >
           <button type="button" data-move="leader" aria-pressed="false"
-            >We’re hiring a leader <span aria-hidden="true">↗</span></button
+            >We’re hiring a leader <Arrow diagonal /></button
           >
         </div>
       </div>
@@ -938,10 +939,8 @@ const page = legacyPages['recruitment'];
             >The work ahead · Team gaps · Start dates</strong
           >
         </div>
-        <a href="/contact/#post-job"
-          >Let’s shape the brief <span aria-hidden="true">→</span></a
-        >
-        <span class="move-watermark" aria-hidden="true">↗</span>
+        <a href="/contact/#post-job">Let’s shape the brief <Arrow /></a>
+        <Arrow diagonal class="move-watermark" />
       </div>
     </section>
 
@@ -1184,6 +1183,53 @@ const page = legacyPages['recruitment'];
   </main>
 
   <script>
+    function setupHiringScenarios() {
+      const root = document.querySelector('.next-move');
+      if (!root) return;
+      const title = root.querySelector('#moveTitle');
+      const description = root.querySelector('#moveDescription');
+      const focus = root.querySelector('#moveFocus');
+      const counter = root.querySelector('#moveIndex');
+      if (!title || !description || !focus || !counter) return;
+      const scenarios = {
+        account: {
+          title: 'The pitch is won.\nNow deliver on it.',
+          description:
+            'Build the team around the brief: the craft, the pace and the people your new account needs.',
+          focus: 'The work ahead · Team gaps · Start dates',
+        },
+        specialist: {
+          title: 'A specific challenge.\nThe right specialist.',
+          description:
+            'Define the expertise your team is missing, the work it needs to unlock and what success should look like.',
+          focus: 'Specialist skills · Relevant work · Expected outcomes',
+        },
+        leader: {
+          title: 'The next chapter\nneeds a leader.',
+          description:
+            'Align the mandate, decision-making scope and team context before introducing the people who could lead it.',
+          focus: 'Leadership mandate · Team context · Decision rights',
+        },
+      };
+      const buttons = [
+        ...root.querySelectorAll<HTMLButtonElement>('[data-move]'),
+      ];
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          const scenario =
+            scenarios[button.dataset.move as keyof typeof scenarios];
+          if (!scenario) return;
+          buttons.forEach((item) =>
+            item.setAttribute('aria-pressed', String(item === button)),
+          );
+          title.textContent = scenario.title;
+          description.textContent = scenario.description;
+          focus.textContent = scenario.focus;
+          counter.textContent = `0${index + 1} / 03`;
+        });
+      });
+    }
+    setupHiringScenarios();
     function setupTerminalTabs() {
       const tabs = [...document.querySelectorAll('.terminal-tab-btn')];
       const radar = document.getElementById('terminalRadarView');

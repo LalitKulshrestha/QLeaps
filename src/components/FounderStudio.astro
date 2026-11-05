@@ -1,0 +1,716 @@
+---
+const stages = ['The brief', 'The writing', 'Your review'];
+---
+
+<section
+  class="founder-studio"
+  data-founder-studio
+  aria-label="Illustrative Founder Voice editorial workflow"
+>
+  <div class="studio-frame">
+    <div class="studio-bar">
+      <span class="studio-brand"
+        ><span class="studio-mark" aria-hidden="true">Q</span> Founder Voice</span
+      ><span class="studio-bar-label">Editorial workspace</span><span
+        class="studio-window"
+        aria-hidden="true">···</span
+      >
+    </div>
+    <div class="studio-controls">
+      <div
+        class="studio-tabs"
+        role="tablist"
+        aria-label="Writing demonstration stages"
+      >
+        {
+          stages.map((stage, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`studio-tab-${index}`}
+              aria-controls={`studio-scene-${index}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              data-studio-tab={index}
+            >
+              <span>0{index + 1}</span> {stage}
+            </button>
+          ))
+        }
+      </div><button
+        type="button"
+        class="studio-play"
+        data-studio-play
+        aria-label="Pause writing demonstration"
+        aria-pressed="true"
+        ><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"
+          ><path
+            data-studio-play-icon
+            d="M4 2v8M8 2v8"
+            stroke="currentColor"
+            stroke-width="2"></path></svg
+        ></button
+      >
+    </div>
+    <div class="studio-viewport">
+      <article
+        id="studio-scene-0"
+        class="studio-scene"
+        role="tabpanel"
+        aria-labelledby="studio-tab-0"
+        tabindex="0"
+        data-studio-scene="0"
+      >
+        <div class="scene-heading">
+          <div>
+            <span class="studio-kicker">Define the leadership agenda</span><h3>
+              A strategic conviction.<br />A clear editorial brief.
+            </h3>
+          </div><span class="scene-tag">Brief</span>
+        </div>
+        <div class="brief-note studio-enter">
+          <div class="note-top">
+            <span>Illustrative CEO brief</span><span aria-hidden="true">01</span
+            >
+          </div><p>
+            “We are scaling revenue faster than leadership capacity. I want to
+            make the case for stronger decision rights, a credible succession
+            pipeline and shared accountability—so growth becomes sustainable.”
+          </p><div class="note-wave" aria-hidden="true">
+            {
+              Array.from({ length: 24 }, (_, i) => (
+                <i
+                  style={`--wave:${((i * 7) % 13) + 5}px;--delay:${i * 0.04}s`}
+                />
+              ))
+            }
+          </div><span class="note-caption"
+            >Editorial intent: build leadership depth.</span
+          >
+        </div>
+        <div class="brief-chips studio-enter">
+          <span>Audience <b>Founders & boards</b></span><span
+            >Angle <b>Sustainable scale</b></span
+          ><span>Voice <b>Decisive & reflective</b></span>
+        </div>
+        <div class="studio-next">
+          <span class="status-dot"></span> Audience, argument and intent aligned
+        </div>
+      </article>
+      <article
+        id="studio-scene-1"
+        class="studio-scene"
+        role="tabpanel"
+        aria-labelledby="studio-tab-1"
+        tabindex="0"
+        data-studio-scene="1"
+        hidden
+      >
+        <div class="scene-heading">
+          <div>
+            <span class="studio-kicker">Turn conviction into perspective</span
+            ><h3>
+              A clear point of view.<br />With business substance.
+            </h3>
+          </div><span class="scene-tag">Draft</span>
+        </div>
+        <div class="linkedin-preview studio-enter">
+          <div class="post-author">
+            <span class="post-avatar" aria-hidden="true">F</span><div>
+              <strong>Your name</strong><span>Founder & CEO · Your company</span
+              >
+            </div><span class="post-platform" aria-label="LinkedIn post preview"
+              >in</span
+            >
+          </div><p class="post-hook">
+            The real test of scale is what moves forward without the founder in
+            the room.
+          </p><p>
+            When every decision travels to the top, growth outpaces the
+            organisation’s ability to execute.
+          </p><p>
+            Clear decision rights, leadership depth and a credible succession
+            pipeline turn ambition into organisational capacity. Developing that
+            capacity deserves the same discipline as capital allocation.
+          </p><div class="post-editor-note">
+            <span class="status-dot"></span> Illustrative draft · for CEO review
+          </div>
+        </div>
+        <div class="editor-checks studio-enter">
+          <span>Distinctive opening</span><span>Strategic argument</span><span
+            >Clear leadership agenda</span
+          >
+        </div>
+      </article>
+      <article
+        id="studio-scene-2"
+        class="studio-scene"
+        role="tabpanel"
+        aria-labelledby="studio-tab-2"
+        tabindex="0"
+        data-studio-scene="2"
+        hidden
+      >
+        <div class="scene-heading">
+          <div>
+            <span class="studio-kicker">Nothing goes out without your yes</span
+            ><h3>Your voice.<br />Your final word.</h3>
+          </div><span class="scene-tag review-tag">Review</span>
+        </div>
+        <div class="review-note studio-enter">
+          <span class="review-icon" aria-hidden="true"
+            ><svg width="18" height="18" viewBox="0 0 20 20" fill="none"
+              ><path
+                d="m4 10 4 4 8-8"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path></svg
+            ></span
+          ><div>
+            <strong>Ready for your review</strong><p>
+              Check the voice. Confirm the facts.<br />Approve when it feels
+              like you.
+            </p>
+          </div>
+        </div>
+        <div class="plan-preview studio-enter">
+          <div class="plan-top">
+            <strong>Your editorial plan</strong><span>Illustrative week</span>
+          </div><div class="plan-days">
+            <div>
+              <span>MON</span><i class="plan-line"></i><b>Founder story</b
+              ><small>Review</small>
+            </div><div>
+              <span>WED</span><i class="plan-line"></i><b>Industry view</b
+              ><small>Draft</small>
+            </div><div>
+              <span>FRI</span><i class="plan-line"></i><b>Team lesson</b><small
+                >Planned</small
+              >
+            </div>
+          </div>
+        </div>
+        <div class="studio-next">
+          <span class="status-dot"></span> Publish through the process you control
+        </div>
+      </article>
+    </div>
+    <div class="studio-timeline" aria-hidden="true">
+      <span data-studio-progress></span>
+    </div>
+    <div class="studio-footer">
+      <span>Illustrative service workflow</span><span
+        >Your approval, always</span
+      >
+    </div>
+  </div>
+  <p class="studio-caption">
+    A demonstration of our writing process. Publishing arrangements are agreed
+    with you.
+  </p>
+</section>
+<script>
+  import { initFounderStudio } from '../scripts/founder-studio.js';
+  initFounderStudio();
+</script>
+<style>
+  .founder-studio {
+    min-width: 0;
+  }
+  .studio-frame {
+    border: 1px solid #d5deed;
+    border-radius: 14px;
+    background: #f5f7fc;
+    overflow: hidden;
+    box-shadow: 0 20px 50px #132a4c12;
+  }
+  .studio-bar {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    background: #132442;
+    color: #fff;
+    padding: 0 18px;
+  }
+  .studio-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .studio-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border: 1px solid #7087ac;
+    border-radius: 6px;
+    color: #bfdbfe;
+  }
+  .studio-bar-label {
+    font-size: 9px;
+    color: #acbdd8;
+  }
+  .studio-window {
+    color: #acbdd8;
+    font-size: 21px;
+    letter-spacing: 2px;
+  }
+  .studio-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 16px 0;
+  }
+  .studio-tabs {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+  .studio-tabs button {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 4px;
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #63728c;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  .studio-tabs button span {
+    font-size: 8px;
+    margin-right: 3px;
+    opacity: 0.75;
+  }
+  .studio-tabs button[aria-selected='true'] {
+    background: #fff;
+    color: #1d4ed8;
+    border-color: #dbe4f2;
+    box-shadow: 0 2px 6px #0f172a06;
+  }
+  .studio-play {
+    border: 1px solid #dbe4f2;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: 50%;
+    color: #405777;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .studio-viewport {
+    padding: 20px 22px 22px;
+    display: grid;
+    min-height: 390px;
+  }
+  .studio-scene {
+    grid-area: 1/1;
+    min-width: 0;
+    outline-offset: 4px;
+  }
+  .studio-scene[hidden] {
+    display: block !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .scene-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+  .studio-kicker {
+    display: block;
+    font-size: 9px;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 9px;
+  }
+  .scene-heading h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    color: #132442;
+    margin: 0;
+  }
+  .scene-tag {
+    display: block;
+    font-size: 9px;
+    line-height: 1;
+    border: 1px solid #c9d9f4;
+    border-radius: 999px;
+    background: #edf4ff;
+    color: #2563eb;
+    padding: 7px 9px;
+    white-space: nowrap;
+  }
+  .review-tag {
+    background: #eef8f3;
+    color: #20704e;
+    border-color: #cfe8db;
+  }
+  .brief-note {
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+    box-shadow: 0 4px 10px #19375d05;
+  }
+  .note-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #73819b;
+  }
+  .brief-note > p {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    color: #223b60;
+    margin: 16px 0;
+  }
+  .note-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 26px;
+    margin: 4px 0 7px;
+  }
+  .note-wave i {
+    width: 3px;
+    height: var(--wave);
+    background: #8eaee0;
+    border-radius: 2px;
+    animation: studio-wave 1.4s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+  }
+  .note-caption {
+    font-size: 9px;
+    color: #73819b;
+  }
+  .brief-chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .brief-chips > span {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 7px;
+    background: #edf1f8;
+    border-radius: 5px;
+    color: #7a879f;
+    font-size: 8px;
+    line-height: 1.5;
+  }
+  .brief-chips b {
+    display: block;
+    color: #3d5170;
+    font-size: 9px;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+  .studio-next {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 20px;
+    font-size: 9px;
+    color: #5d6f89;
+    line-height: 1.5;
+  }
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #2563eb;
+  }
+  .linkedin-preview {
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+    box-shadow: 0 4px 10px #19375d05;
+  }
+  .post-author {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .post-avatar {
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    background: #dce8f9;
+    color: #42608a;
+    display: grid;
+    place-items: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+  }
+  .post-author > div {
+    display: grid;
+    gap: 3px;
+  }
+  .post-author strong {
+    font-size: 10px;
+    color: #273d5b;
+  }
+  .post-author div > span {
+    font-size: 8px;
+    color: #73819b;
+  }
+  .post-platform {
+    margin-left: auto;
+    background: #0a66c2;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 16px;
+    width: 16px;
+    height: 16px;
+    text-align: center;
+    border-radius: 2px;
+    font-weight: bold;
+  }
+  .linkedin-preview > p {
+    font-size: 12px;
+    line-height: 1.65;
+    color: #42526d;
+    margin: 10px 0;
+  }
+  .linkedin-preview .post-hook {
+    color: #1d3557;
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .post-editor-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-top: 1px solid #e8edf5;
+    padding-top: 11px;
+    margin-top: 14px;
+    font-size: 8px;
+    color: #6e7d95;
+  }
+  .editor-checks {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 13px;
+  }
+  .editor-checks span {
+    padding: 5px 7px;
+    border-radius: 4px;
+    font-size: 8px;
+    color: #42608a;
+    background: #eaf0fa;
+  }
+  .review-note {
+    display: flex;
+    gap: 12px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+  }
+  .review-icon {
+    width: 32px;
+    height: 32px;
+    background: #edf6f0;
+    color: #20704e;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .review-note strong {
+    font-size: 12px;
+    color: #223b60;
+  }
+  .review-note p {
+    font-size: 11px;
+    line-height: 1.7;
+    color: #6b7b93;
+    margin: 7px 0 0;
+  }
+  .plan-preview {
+    background: white;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+    margin-top: 14px;
+    padding: 14px;
+  }
+  .plan-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .plan-top strong {
+    font-size: 10px;
+    color: #304965;
+  }
+  .plan-top span {
+    font-size: 8px;
+    color: #7a879f;
+  }
+  .plan-days {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .plan-days > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #f4f7fc;
+    padding: 9px;
+    border-radius: 5px;
+    min-width: 0;
+  }
+  .plan-days span {
+    font-size: 8px;
+    color: #7a879f;
+    letter-spacing: 0.07em;
+  }
+  .plan-line {
+    height: 3px;
+    width: 24px;
+    border-radius: 2px;
+    background: #a6c2e8;
+  }
+  .plan-days > div:nth-child(2) .plan-line {
+    background: #b6b7dd;
+  }
+  .plan-days > div:nth-child(3) .plan-line {
+    background: #94c6b2;
+  }
+  .plan-days b {
+    font-size: 9px;
+    line-height: 1.4;
+    color: #405777;
+    font-weight: 500;
+  }
+  .plan-days small {
+    font-size: 8px;
+    color: #74829a;
+  }
+  .studio-timeline {
+    height: 2px;
+    background: #e0e7f2;
+  }
+  .studio-timeline span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: #2563eb;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .studio-footer {
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 8px;
+    color: #73819b;
+    background: #fff;
+  }
+  .studio-caption {
+    font-size: 10px;
+    line-height: 1.7;
+    color: #73819b;
+    margin: 12px 0 0;
+  }
+  .studio-scene.is-entering .studio-enter {
+    animation: studio-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .studio-scene.is-entering .studio-enter:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .founder-studio.is-paused .note-wave i {
+    animation-play-state: paused;
+  }
+  @keyframes studio-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes studio-wave {
+    from {
+      transform: scaleY(0.6);
+    }
+    to {
+      transform: scaleY(1.25);
+    }
+  }
+  @media (max-width: 640px) {
+    .studio-viewport {
+      padding: 18px;
+      min-height: 410px;
+    }
+    .studio-bar {
+      padding-inline: 14px;
+    }
+    .studio-bar-label {
+      display: none;
+    }
+    .studio-tabs button {
+      font-size: 9px;
+    }
+    .studio-tabs button span {
+      display: none;
+    }
+    .scene-heading h3 {
+      font-size: 23px;
+    }
+    .brief-chips b {
+      font-size: 8px;
+    }
+    .plan-days {
+      gap: 6px;
+    }
+    .plan-days > div {
+      padding: 8px 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .note-wave i,
+    .studio-scene.is-entering .studio-enter {
+      animation: none;
+    }
+    .studio-tabs button {
+      transition: none;
+    }
+  }
+</style>

@@ -6,7 +6,9 @@ import ClosingCTA from '../components/ClosingCTA.astro';
 import { services } from '../data/services.js';
 export function getStaticPaths() {
   return services
-    .filter((service) => service.slug !== 'recruitment')
+    .filter(
+      (service) => !['recruitment', 'founder-voice'].includes(service.slug),
+    )
     .map((service) => ({
       params: { service: service.slug },
       props: { service },

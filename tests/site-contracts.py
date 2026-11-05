@@ -122,3 +122,28 @@ for claim in ['100% protection','risk insulation','THE 15% GOVERNANCE GAP','Inte
     assert claim not in services_html,claim
 assert not any('id="diagnostic"' in (ROOT/file).read_text() for file in pages if file!='services/index.html')
 print('PASS: four-question diagnostic, mobile feedback, honest scoring and Services-only placement.')
+
+# Founder Voice: one dedicated route, consistent navigation and real enquiry contract.
+founder=pages['founder-voice/index.html']
+assert set(['name','email','linkedin','website','text','service','consent','bot-field']) <= set(founder.forms['msgForm'])
+assert 'msgForm' not in founder.uploads
+founder_html=(ROOT/'founder-voice/index.html').read_text()
+assert 'LinkedIn Ghostwriting for Founders | Quantum Leaps' in founder_html
+assert 'data-enquiry="founder-sample"' in founder_html
+assert 'Written by one senior writer who has done exactly this' not in founder_html
+class FounderText(HTMLParser):
+    def __init__(self):super().__init__();self.details=[];self.current=None
+    def handle_starttag(self,tag,attrs):
+        if tag=='details':self.current=[]
+    def handle_data(self,text):
+        if self.current is not None:self.current.append(text)
+    def handle_endtag(self,tag):
+        if tag=='details':self.details.append(' '.join(' '.join(self.current).split()));self.current=None
+visible=FounderText();visible.feed(founder_html)
+faq=next(schema for schema in founder.schemas if schema.get('@type')=='FAQPage')['mainEntity']
+assert len(faq)==len(visible.details)==8
+for item,copy in zip(faq,visible.details):
+    assert ' '.join((item['name']+' '+item['acceptedAnswer']['text']).split()) == copy
+for route in ['index.html','services/index.html','founder-voice/index.html']:
+    assert 'href="/founder-voice/"' in (ROOT/route).read_text()
+print('PASS: Founder Voice navigation, FAQ/schema parity and sample enquiry fields.')

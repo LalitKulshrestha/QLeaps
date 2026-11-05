@@ -1,0 +1,812 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import FounderStudio from '../components/FounderStudio.astro';
+import Arrow from '../components/Arrow.astro';
+import { founderFAQ, founderDeliverables } from '../data/founder-voice.js';
+const description =
+  'LinkedIn ghostwriting and newsletters for founders. Research, writing and a clear approval process in your own voice. Request a free sample post from Quantum Leaps.';
+const schemas = [
+  {
+    '@type': 'Service',
+    name: 'Founder Voice',
+    serviceType: 'LinkedIn ghostwriting and founder newsletters',
+    description,
+    url: 'https://qleaps.in/founder-voice/',
+    provider: { '@id': 'https://qleaps.in/#organization' },
+    areaServed: 'IN',
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: founderFAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://qleaps.in/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Services',
+        item: 'https://qleaps.in/services/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Founder Voice',
+        item: 'https://qleaps.in/founder-voice/',
+      },
+    ],
+  },
+];
+---
+
+<SiteLayout
+  title="LinkedIn Ghostwriting for Founders | Quantum Leaps"
+  description={description}
+  path="/founder-voice/"
+  schemas={schemas}
+>
+  <main id="main" class="founder-page">
+    <section class="founder-opening">
+      <div class="founder-ambient" aria-hidden="true">
+        <video
+          data-background-video
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster="/assets/photos/founder-editorial-network-poster-20261105.jpg"
+          width="1280"
+          height="720"
+          tabindex="-1"
+        >
+          <source
+            src="/assets/video/founder-editorial-network-20261105.mp4"
+            type="video/mp4"
+          />
+        </video>
+      </div>
+      <div class="wrap page-intro">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a
+            href="/services/">Services</a
+          ><span aria-hidden="true">/</span><span>Founder Voice</span>
+        </nav>
+        <div class="founder-hero">
+          <div>
+            <p class="eyebrow">Founder Voice · By Quantum Leaps</p><h1>
+              You have the ideas.<br />Let’s get them heard.
+            </h1><p class="section-description">
+              LinkedIn posts and newsletters in your own voice. Built from your
+              thinking, researched with care, and written for the buyers,
+              partners and people you want to reach.
+            </p><p class="hero-note">
+              You talk. We write. You approve every word.
+            </p><div class="hero-actions">
+              <a class="button" href="#get-sample"
+                >Get a free sample post <Arrow diagonal /></a
+              ><a class="text-link" href="#example">See the writing <Arrow /></a
+              >
+            </div><p class="fine">
+              A post about your business, yours to keep. No obligation to
+              continue.
+            </p>
+          </div>
+          <img
+            class="founder-photo"
+            src="/assets/photos/founder-voice-narrative.jpg"
+            alt="Founder developing ideas and notes for a professional article"
+            width="1200"
+            height="896"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </section>
+    <section class="example-band" id="example" aria-labelledby="exampleHeading">
+      <div class="wrap section-space">
+        <p class="eyebrow">See the difference</p><h2
+          id="exampleHeading"
+          class="section-heading"
+        >
+          Same news.<br />A point of view worth reading.
+        </h2><p class="section-description">
+          An announcement tells people what happened. A founder’s perspective
+          gives them something to think about.
+        </p><div class="post-comparison">
+          <article>
+            <p class="eyebrow">The announcement</p><p class="post-context">
+              Illustrative logistics founder
+            </p><blockquote>
+              We’ve signed our 100th client. Thank you to our team and partners
+              for helping us reach this milestone. We’re looking forward to the
+              next chapter.
+            </blockquote>
+          </article><article class="post-developed">
+            <p class="eyebrow">The founder’s perspective</p><p
+              class="post-context"
+            >
+              Same fictional company · A more useful story
+            </p><blockquote>
+              <p>
+                Our 100th client signed last week. Our third client taught us
+                the harder lesson.
+              </p><p>
+                In year one, one customer accounted for most of our revenue.
+                Every pricing conversation felt like a decision about the future
+                of the company.
+              </p><p>
+                We started building a broader customer base. It took longer, but
+                it changed which work we could say yes to.
+              </p><p>
+                The milestone matters. Having a business that can stand on more
+                than one relationship matters more.
+              </p><p>
+                What has your biggest customer taught you about how you want to
+                grow?
+              </p>
+            </blockquote>
+          </article>
+        </div><p class="fine">
+          Fictional writing example, not a client result. Your posts use your
+          own experiences and approved facts.
+        </p>
+      </div>
+    </section>
+    <section
+      class="wrap section-space scope-split"
+      aria-labelledby="scopeHeading"
+    >
+      <div>
+        <p class="eyebrow">A consistent monthly rhythm</p><h2
+          id="scopeHeading"
+          class="section-heading"
+        >
+          Your thinking.<br />A clear editorial plan.
+        </h2><p class="section-description">
+          For founders, CEOs and managing directors who have a perspective but
+          little time to write. A proposed monthly scope, agreed before we
+          begin.
+        </p>
+      </div><div class="deliverables">
+        {
+          founderDeliverables.map((item, index) => (
+            <article>
+              <>
+                <span class="item-number">0{index + 1}</span>
+                <div>
+                  <>
+                    <h3>{item.title}</h3>
+                    <p>{item.copy}</p>
+                  </>
+                </div>
+              </>
+            </article>
+          ))
+        }<p class="fine">
+          The starting scope includes a first-month voice guide, two revision
+          rounds per piece and a short monthly review. Scheduling support is
+          agreed separately.
+        </p><p class="fine">
+          Also available: employer stories, careers page copy and job
+          descriptions. <a
+            href="/contact/?service=founder-voice#service-enquiry"
+            >Discuss your scope <Arrow diagonal /></a
+          >
+        </p>
+      </div>
+    </section>
+    <section class="process-band">
+      <div class="wrap section-space">
+        <p class="eyebrow">How it works</p><h2 class="section-heading">
+          A conversation.<br />Then words that sound like you.
+        </h2><ol class="process-list">
+          <li>
+            <span class="eyebrow">01 / Learn</span><h3>Find your voice</h3><p>
+              We review your public work and talk through your audience, ideas
+              and tone. Together, we create a practical voice guide.
+            </p>
+          </li><li>
+            <span class="eyebrow">02 / Develop</span><h3>
+              Research and write
+            </h3><p>
+              We turn the agreed topics into drafts, check claims against
+              sources and shape a consistent publishing rhythm.
+            </p>
+          </li><li>
+            <span class="eyebrow">03 / Approve</span><h3>
+              You have the final say
+            </h3><p>
+              You review every piece. We revise it with you, and only approved
+              content moves to publication.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section
+      class="wrap section-space studio-section"
+      aria-labelledby="studioHeading"
+    >
+      <div>
+        <p class="eyebrow">Inside the writing process</p><h2
+          class="section-heading"
+          id="studioHeading"
+        >
+          From your first thought.<br />To a post that sounds like you.
+        </h2><p class="section-description">
+          Explore how a founder’s perspective becomes a clear brief, a
+          considered draft and a piece ready for review.
+        </p><a class="text-link" href="#get-sample"
+          >Try it with your own story <Arrow diagonal /></a
+        >
+      </div>
+      <FounderStudio />
+    </section>
+    <section class="wrap section-space research-note">
+      <div>
+        <p class="eyebrow">Why a point of view matters</p><h2
+          class="section-heading"
+        >
+          Give people a reason<br />to understand your business.
+        </h2><p class="section-description">
+          Useful writing can make your expertise easier to evaluate before a
+          buying, partnership or hiring conversation.
+        </p>
+      </div><aside>
+        <strong>73<span>%</span></strong><p>
+          of B2B decision-makers surveyed considered thought leadership a more
+          trustworthy way to assess an organisation’s capabilities than its
+          marketing materials and product sheets.
+        </p><a
+          href="https://www.edelman.com/sites/g/files/aatuss191/files/2024-02/_2024%20Edelman-LinkedIn%20B2B%20Thought%20Leadership%20Impact%20Report%20Final.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          >2024 Edelman–LinkedIn report <Arrow diagonal /></a
+        ><p class="fine">
+          3,484 executives across seven countries. Industry research, not a
+          promised result from this service.
+        </p>
+      </aside>
+    </section>
+    <section class="faq-band">
+      <div class="wrap section-space scope-split">
+        <div>
+          <p class="eyebrow">Before we begin</p><h2 class="section-heading">
+            Questions<br />founders ask.
+          </h2><p class="section-description">
+            Your voice, time and approval matter. Here is how we approach the
+            work.
+          </p>
+        </div><div class="faq-list">
+          {
+            founderFAQ.map((item) => (
+              <details>
+                <>
+                  <summary>{item.question}</summary>
+                  <p>{item.answer}</p>
+                </>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+    <section
+      class="wrap section-space"
+      id="get-sample"
+      aria-labelledby="sampleHeading"
+    >
+      <div class="sample-layout">
+        <div>
+          <p class="eyebrow">See it before you decide</p><h2
+            id="sampleHeading"
+            class="section-heading"
+          >
+            One post.<br />In your voice.
+          </h2><p class="section-description">
+            Share a public profile, your website and an idea you care about.
+            We’ll review your brief and get in touch about your free sample.
+          </p><ol class="sample-steps">
+            <li>Share your public links and a non-confidential brief.</li><li>
+              We research your business and develop one sample post.
+            </li><li>
+              You read it, keep it and decide whether to talk further.
+            </li>
+          </ol><p class="fine">
+            Please do not send confidential numbers, customer details or company
+            documents through this form.
+          </p>
+        </div><form
+          id="msgForm"
+          data-enquiry="founder-sample"
+          class="sample-form"
+          method="post"
+          action="#get-sample"
+          aria-label="Request a free Founder Voice sample"
+        >
+          <input
+            type="hidden"
+            name="form-name"
+            value="Founder Voice sample"
+          /><p hidden>
+            <label>Leave empty<input name="bot-field" /></label>
+          </p><label class="sample-service"
+            >Service<select name="service" required
+              ><option value="founder-voice"
+                >Founder Voice · Free sample post</option
+              ></select
+            ></label
+          ><div class="form-pair">
+            <label
+              >Your name *<input
+                name="name"
+                required
+                maxlength="100"
+                autocomplete="name"
+              /></label
+            ><label
+              >Email *<input
+                name="email"
+                type="email"
+                required
+                maxlength="200"
+                autocomplete="email"
+              /></label
+            >
+          </div><label
+            >Public LinkedIn profile *<input
+              name="linkedin"
+              type="url"
+              required
+              maxlength="500"
+              placeholder="https://linkedin.com/in/yourprofile"
+            /></label
+          ><label
+            >Company website<input
+              name="website"
+              type="url"
+              maxlength="500"
+              placeholder="https://yourcompany.com"
+            /></label
+          ><label
+            >What would you like to write about? *<textarea
+              name="text"
+              required
+              maxlength="1800"
+              rows="4"
+              placeholder="A topic, public announcement or point of view you would like to share."
+            ></textarea></label
+          ><label class="sample-consent"
+            ><input name="consent" type="checkbox" required />
+            <span
+              >I agree to be contacted about this sample request. <a
+                href="/privacy.html">Privacy policy</a
+              ></span
+            ></label
+          ><p
+            id="msgStatus"
+            class="submission-status"
+            role="status"
+            aria-live="polite"
+          >
+          </p><button class="button" type="submit"
+            >Request my free sample <Arrow diagonal /></button
+          ><noscript
+            ><p>
+              Enable JavaScript to send this form, or email <a
+                href="mailto:contact@qleaps.in">contact@qleaps.in</a
+              >.
+            </p></noscript
+          >
+        </form>
+      </div>
+    </section>
+  </main>
+</SiteLayout>
+<style>
+  .founder-opening {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: linear-gradient(115deg, #f4f8ff 0%, #fff 52%, #edf4ff 100%);
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .founder-opening .page-intro {
+    position: relative;
+    z-index: 1;
+  }
+  .founder-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .founder-ambient video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    opacity: 0.8;
+  }
+  .founder-ambient::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.55) 46%,
+      rgba(255, 255, 255, 0.16) 100%
+    );
+  }
+  .studio-section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 64px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .studio-section .text-link {
+    margin-top: 24px;
+    color: var(--blue);
+  }
+  @media (max-width: 960px) {
+    .studio-section {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+  @media (max-width: 640px) {
+    .founder-ambient video {
+      opacity: 0.45;
+    }
+  }
+  .founder-page {
+    --founder-label-gap: 18px;
+  }
+  .founder-page .eyebrow {
+    display: block;
+    margin: 0;
+  }
+  .founder-page .eyebrow + :is(h1, h2, h3, .post-context) {
+    margin-top: var(--founder-label-gap);
+  }
+
+  .founder-page .section-heading {
+    font-size: clamp(32px, 3vw, 42px);
+    line-height: 1.15;
+  }
+  .founder-page .section-heading + .section-description {
+    margin-top: 18px;
+  }
+  .process-band .section-space {
+    padding-block: 56px;
+  }
+  .process-band .section-heading {
+    font-size: 36px;
+  }
+  @media (max-width: 700px) {
+    .process-band .section-heading {
+      font-size: 32px;
+    }
+  }
+  .founder-page .eyebrow {
+    color: #1d4ed8;
+  }
+  .founder-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
+    gap: 64px;
+    align-items: center;
+    margin-top: 36px;
+  }
+  .founder-hero h1 {
+    font-size: clamp(40px, 5vw, 70px);
+    margin: 24px 0;
+    white-space: normal;
+  }
+  .founder-photo {
+    width: 100%;
+    height: 430px;
+    object-fit: cover;
+    object-position: 50% 35%;
+    border-radius: 12px;
+  }
+  .hero-note {
+    color: var(--ink);
+    font-size: 16px;
+    margin: 20px 0;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .hero-actions .text-link {
+    font-size: 13px;
+  }
+  .fine {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  .example-band,
+  .process-band,
+  .faq-band {
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+  }
+  .example-band {
+    background: #f8fafc;
+  }
+  .post-comparison {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .post-comparison article {
+    border: 1px solid var(--line);
+    padding: 28px;
+    background: #fff;
+    border-radius: 12px;
+    min-width: 0;
+  }
+  .post-comparison .post-developed {
+    border-top: 3px solid var(--blue);
+  }
+  .post-context {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 12px 0 24px;
+  }
+  blockquote {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  blockquote p + p {
+    margin-top: 16px;
+  }
+  .scope-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 64px;
+    align-items: start;
+  }
+  .deliverables article {
+    display: flex;
+    gap: 20px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item-number {
+    color: var(--blue);
+    font-size: 11px;
+    min-width: 24px;
+    padding-top: 5px;
+  }
+  .deliverables h3,
+  .process-list h3 {
+    font-size: 21px;
+    letter-spacing: -0.025em;
+  }
+  .deliverables article p,
+  .process-list p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .deliverables a,
+  .research-note a {
+    color: var(--blue);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .process-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    gap: 32px;
+    margin-top: 36px;
+  }
+  .process-list li {
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+  }
+  .research-note {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .research-note aside {
+    padding: 30px;
+    background: #0f172a;
+    border-radius: 12px;
+    color: #e2e8f0;
+  }
+  .research-note strong {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 64px;
+    letter-spacing: -0.05em;
+    color: #fff;
+  }
+  .research-note strong span {
+    font-size: 28px;
+    color: #93c5fd;
+  }
+  .research-note aside > p {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 12px;
+  }
+  .research-note a {
+    color: #93c5fd;
+    font-size: 11px;
+    margin-top: 18px;
+  }
+  .research-note aside .fine {
+    font-size: 10px;
+    color: #a4b6d1;
+  }
+  .faq-list details {
+    border-top: 1px solid var(--line);
+    padding: 18px 0;
+  }
+  .faq-list summary {
+    font-family: 'Space Grotesk', sans-serif;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1.4;
+    padding-right: 12px;
+  }
+  .faq-list details p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+  .sample-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 48px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 40px;
+    border-radius: 12px;
+  }
+  .sample-steps {
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 24px;
+  }
+  .sample-steps li {
+    margin-top: 10px;
+  }
+  .sample-form {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .sample-form label {
+    display: grid;
+    gap: 7px;
+    color: var(--ink);
+    font-size: 12px;
+  }
+  .sample-form input,
+  .sample-form textarea,
+  .sample-form select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 12px;
+    font: inherit;
+    min-height: 46px;
+  }
+  .form-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .sample-form .sample-service {
+    display: none;
+  }
+  .sample-form .sample-consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.7;
+  }
+  .sample-consent input {
+    width: 18px;
+    min-height: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin-top: 2px;
+  }
+  .sample-form .button {
+    width: 100%;
+    gap: 16px;
+  }
+  .submission-status:empty {
+    display: none;
+  }
+  .submission-status {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .submission-status.error {
+    color: #b42318;
+  }
+  .submission-status.success {
+    color: #166534;
+  }
+  @media (max-width: 960px) {
+    .founder-hero,
+    .scope-split,
+    .research-note,
+    .sample-layout {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .founder-photo {
+      height: 360px;
+    }
+    .post-comparison {
+      grid-template-columns: 1fr;
+    }
+    .process-list {
+      gap: 20px;
+    }
+  }
+  @media (max-width: 640px) {
+    .founder-hero {
+      margin-top: 24px;
+    }
+    .founder-photo {
+      height: 280px;
+    }
+    .process-list,
+    .form-pair {
+      grid-template-columns: 1fr;
+    }
+    .sample-layout {
+      padding: 24px 20px;
+    }
+    .post-comparison article {
+      padding: 22px;
+    }
+    .hero-actions {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .sample-form input,
+    .sample-form textarea {
+      font-size: 16px;
+    }
+  }
+</style>
