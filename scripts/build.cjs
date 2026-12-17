@@ -5,6 +5,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 async function main() {
   const { build } = await import('astro');
+  const { site } = await import('../src/data/site.js');
+  const origin = new URL(site.url).origin;
   await build({ root });
   const output = path.join(root, 'dist');
   // Preserve the existing public privacy URL while using a shared Astro layout.
@@ -13,9 +15,6 @@ async function main() {
     fs.renameSync(privacy, path.join(output, 'privacy.html'));
     fs.rmSync(path.join(output, 'privacy'), { recursive: true, force: true });
   }
-  fs.rmSync(path.join(output, 'assets/video/handshake-offer.mp4'), {
-    force: true,
-  });
   const routes = [];
   function visit(directory) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -24,7 +23,8 @@ async function main() {
       else if (entry.name.endsWith('.html') && entry.name !== '404.html') {
         const relative = path.relative(output, file).split(path.sep).join('/');
         routes.push(
-          'https://qleaps.in/' +
+          origin +
+            '/' +
             (relative === 'index.html'
               ? ''
               : relative.replace(/index\.html$/, '')),

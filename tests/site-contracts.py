@@ -49,6 +49,22 @@ urls=[e.text for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')]
 for file,page in pages.items():
     if file not in ['404.html','privacy.html']:assert page.canonical in urls,(file,'missing from sitemap')
 print(f'PASS: {len(pages)} built pages; resources/anchors, metadata/JSON, form contracts, sitemap and clean publish boundary.')
+# Security boundary: no deployable Netlify functions, strict script CSP and no inline executable scripts.
+import re
+REPO=ROOT.parent
+assert not (REPO/'netlify'/'functions').exists() or not any((REPO/'netlify'/'functions').iterdir()),'Netlify deploys netlify/functions automatically; keep it empty'
+csp=re.search(r'Content-Security-Policy = "([^"]+)"',(REPO/'netlify.toml').read_text()).group(1)
+script_src=re.search(r"script-src ([^;]+)",csp).group(1)
+assert "'unsafe-inline'" not in script_src and "'unsafe-eval'" not in script_src
+for directive in ["object-src 'none'","base-uri 'self'","frame-ancestors 'none'","form-action 'self'"]:assert directive in csp,directive
+inline=re.compile(r'<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>',re.I)
+handlers=re.compile(r'<[^>]+\son[a-z]+\s*=',re.I)
+for file in ROOT.rglob('*.html'):
+    html=file.read_text();assert not inline.search(html),(str(file),'inline script blocked by CSP');assert not handlers.search(html),(str(file),'inline event handler blocked by CSP')
+styles=''.join(f.read_text() for f in (ROOT/'_astro').glob('*.css'))
+assert '.ttf' not in styles and '.woff2' in styles,'fonts must be served as WOFF2'
+robots=(ROOT/'robots.txt').read_text();assert 'Disallow' not in robots and 'Sitemap: https://qleaps.in/sitemap.xml' in robots
+print('PASS: no Netlify functions, strict script CSP, no inline scripts/handlers, WOFF2 fonts and minimal robots.txt.')
 
 assert 'service' in pages['contact/index.html'].forms['msgForm']
 assert 'msgForm' not in pages['contact/index.html'].uploads

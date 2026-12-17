@@ -9,7 +9,14 @@ var QL_CONFIG = {
   spreadsheetId: '1r2VMu159qXGBvh51opvg574rQeKKr6vNsJUVuaurb0c',
   resumeFolderName: 'Quantum Leaps Resumes',
   version: 2,
-  maxFileBytes: 5 * 1024 * 1024
+  maxFileBytes: 5 * 1024 * 1024,
+  // Abuse limits (doPost is public). Fixed windows kept in CacheService, which
+  // expires entries after at most 6 hours.
+  maxSubmissionsPerEmail: 5,
+  emailWindowSeconds: 3600,
+  maxSubmissionsPerWindow: 600,
+  maxUploadsPerWindow: 150,
+  globalWindowSeconds: 21600
 };
 var QL_JOBS_HEADERS = ['Job ID', 'Created', 'Status', 'Company', 'Title', 'Specialism', 'Location', 'Working arrangement', 'Experience', 'Salary range', 'Description', 'Closes', 'Employer name', 'Employer email', 'Request ID', 'JD URL', 'JD filename'];
 var QL_APPLICATION_HEADERS = ['Application ID', 'Submitted', 'Job ID', 'Job title', 'Company', 'Name', 'Email', 'Phone', 'City', 'Specialism', 'Experience', 'Portfolio', 'Resume URL', 'Consent', 'Status', 'Request ID', 'LinkedIn', 'Current title / organisation', 'Notice period', 'Relocation', 'Target CTC'];
@@ -76,14 +83,42 @@ function qlEmail_(value) {
 }
 function qlPhone_(value) { return String(value || '').replace(/\D/g, '').slice(-10); }
 function qlReference_(prefix) { return prefix + '-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12).toUpperCase(); }
+// Row numbers (1-based) whose cell in `column` (1-based) is exactly `value`.
+// TextFinder searches server-side instead of reading the whole sheet.
+function qlFindRows_(sheet, column, value, ignoreCase) {
+  var last = sheet.getLastRow();
+  if (last < 2 || !value) return [];
+  return sheet.getRange(2, column, last - 1, 1).createTextFinder(String(value))
+    .matchCase(!ignoreCase).matchEntireCell(true).findAll()
+    .map(function (range) { return range.getRow(); });
+}
+function qlRateLimit_(email, hasUpload) {
+  // Called only while holding the script lock, so read-then-write is not racy.
+  var cache = CacheService.getScriptCache(), now = Date.now();
+  var emailTtl = QL_CONFIG.emailWindowSeconds, globalTtl = QL_CONFIG.globalWindowSeconds;
+  var globalBucket = Math.floor(now / (globalTtl * 1000));
+  var counters = [
+    ['ql_rate_e_' + Math.floor(now / (emailTtl * 1000)) + '_' + email, QL_CONFIG.maxSubmissionsPerEmail, emailTtl,
+      'Please wait an hour before submitting again, or email contact@qleaps.in.'],
+    ['ql_rate_all_' + globalBucket, QL_CONFIG.maxSubmissionsPerWindow, globalTtl,
+      'Unable to accept more submissions right now. Please email contact@qleaps.in.']
+  ];
+  if (hasUpload) counters.push(['ql_rate_up_' + globalBucket, QL_CONFIG.maxUploadsPerWindow, globalTtl,
+    'Unable to accept more file uploads right now. Please email contact@qleaps.in.']);
+  var counts = counters.map(function (c) { return Number(cache.get(c[0]) || 0); });
+  counters.forEach(function (c, i) {
+    if (counts[i] >= c[1]) {
+      console.warn('Rate limit reached: ' + c[0].split('_').slice(0, 3).join('_'));
+      throw new Error(c[3]);
+    }
+  });
+  counters.forEach(function (c, i) { cache.put(c[0], String(counts[i] + 1), c[2]); });
+}
 function qlRows_(sheet, width) {
   return sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, width).getValues() : [];
 }
 function qlAppend_(sheet, row) {
   sheet.appendRow(row.map(function (value) { return value instanceof Date ? value : qlCell_(value); }));
-}
-function qlWrite_(sheet, index, row) {
-  sheet.getRange(index, 1, 1, row.length).setValues([row.map(function (value) { return value instanceof Date ? value : qlCell_(value); })]);
 }
 function qlResponse_(data, callback) {
   var json = JSON.stringify(data).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -115,6 +150,9 @@ function qlPublicJobs_(ss) {
 }
 function qlReceipt_(ss, requestId) {
   // Only non-personal status/reference data is returned. Never return CV links or email.
+  var cached = CacheService.getScriptCache().get('ql_receipt_' + requestId);
+  var cachedResult = cached ? JSON.parse(cached) : null;
+  if (cachedResult && cachedResult.status === 'success') return cachedResult;
   var layouts = [
     ['Jobs', QL_JOBS_HEADERS.length, 14, 0],
     ['Applications', QL_APPLICATION_HEADERS.length, 15, 0],
@@ -124,13 +162,12 @@ function qlReceipt_(ss, requestId) {
     var layout = layouts[n];
     var sheet = ss.getSheetByName(layout[0]);
     if (!sheet) continue;
-    var rows = qlRows_(sheet, layout[1]);
-    for (var i = rows.length - 1; i >= 0; i--) {
-      if (String(rows[i][layout[2]]) === requestId) return {status:'success', reference:String(rows[i][layout[3]]), version:2};
+    var found = qlFindRows_(sheet, layout[2] + 1, requestId);
+    if (found.length) {
+      return {status:'success', reference:String(sheet.getRange(found[found.length - 1], layout[3] + 1).getValue()), version:2};
     }
   }
-  var cached = CacheService.getScriptCache().get('ql_receipt_' + requestId);
-  return cached ? JSON.parse(cached) : {status:'pending', version:2};
+  return cachedResult || {status:'pending', version:2};
 }
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -194,19 +231,21 @@ function qlApplication_(ss,p,name,email,requestId) {
   if (linkedin && !/^https?:\/\/[^\s]+$/i.test(linkedin)) throw new Error('Please use a valid LinkedIn URL.');
   if (qlPhone_(phone).length !== 10 || QL_AREAS.indexOf(area)<0) throw new Error('Please check your phone number and specialism.');
   if (portfolio && !/^https?:\/\/[^\s]+$/i.test(portfolio)) throw new Error('Please use a valid portfolio URL.');
-  var sheet=qlSheet_(ss,'Applications',QL_APPLICATION_HEADERS), rows=qlRows_(sheet,QL_APPLICATION_HEADERS.length);
-  var existing=-1;
-  for(var i=0;i<rows.length;i++) {
-    // One record per candidate PER JOB; a general application is a separate record.
-    if(String(rows[i][2])===jobId && String(rows[i][6]).toLowerCase()===email && qlPhone_(rows[i][7])===qlPhone_(phone)) {existing=i;break;}
-  }
-  var ref=existing>=0 ? String(rows[existing][0]) : qlReference_('QLA');
+  var sheet=qlSheet_(ss,'Applications',QL_APPLICATION_HEADERS), width=QL_APPLICATION_HEADERS.length, previous=null;
+  // One application ID per candidate PER JOB; a general application is a separate thread.
+  // Append-only: a resubmission adds a new row with the same ID and never overwrites an
+  // earlier row, so knowing a candidate's email and phone cannot replace their CV.
+  qlFindRows_(sheet,7,email,true).forEach(function(rowNumber){
+    var r=sheet.getRange(rowNumber,1,1,width).getValues()[0];
+    if(String(r[2])===jobId && String(r[6]).toLowerCase()===email && qlPhone_(r[7])===qlPhone_(phone)) previous=r;
+  });
+  var ref=previous ? String(previous[0]) : qlReference_('QLA');
   var resume=qlSaveResume_(p,name);
   try {
-    // Cached older clients must not erase newly captured optional details on reapply.
-    function detail(key,max,column) { return Object.prototype.hasOwnProperty.call(p,key) ? qlText_(p[key],max) : existing>=0 ? rows[existing][column] : ''; }
-    var row=[ref,new Date(),jobId,title,company,name,email,phone,qlText_(p.city,100),area,qlText_(p.experience,100),portfolio,resume.getUrl(),'yes',existing>=0 ? rows[existing][14] : 'New',requestId,detail('linkedin',500,16),detail('current_title',200,17),detail('notice',100,18),detail('relocation',150,19),detail('salary',100,20)];
-    if(existing>=0) qlWrite_(sheet,existing+2,row); else qlAppend_(sheet,row);
+    // Cached older clients must not drop newly captured optional details on reapply.
+    function detail(key,max,column) { return Object.prototype.hasOwnProperty.call(p,key) ? qlText_(p[key],max) : previous ? previous[column] : ''; }
+    var row=[ref,new Date(),jobId,title,company,name,email,phone,qlText_(p.city,100),area,qlText_(p.experience,100),portfolio,resume.getUrl(),'yes',previous ? 'Resubmitted' : 'New',requestId,detail('linkedin',500,16),detail('current_title',200,17),detail('notice',100,18),detail('relocation',150,19),detail('salary',100,20)];
+    qlAppend_(sheet,row);
     SpreadsheetApp.flush();
   } catch(err) {resume.setTrashed(true);throw err;}
   return {status:'success',reference:ref,message:'Your application is saved.',version:2};
@@ -243,6 +282,7 @@ function doPost(e) {
     var ss=qlSpreadsheet_();
     var previous=qlReceipt_(ss,requestId);
     if(previous.status==='success') return qlResponse_(previous);
+    qlRateLimit_(email, !!(p.file_data || p.jd_data));
     if(p.action==='post_job') result=qlJob_(ss,p,name,email,requestId);
     else if(p.action==='apply') result=qlApplication_(ss,p,name,email,requestId);
     else if(!p.action || p.action==='contact') result=qlLegacy_(ss,p,name,email,requestId);

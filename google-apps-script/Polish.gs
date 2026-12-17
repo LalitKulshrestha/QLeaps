@@ -51,7 +51,7 @@ function polishQuantumLeaps() {
       sheet.setColumnWidth(4,220);sheet.setColumnWidth(6,190);sheet.setColumnWidth(7,230);sheet.setColumnWidth(12,230);sheet.setColumnWidth(13,230);
       sheet.getRange(2,2,Math.max(1,sheet.getMaxRows()-1),1).setNumberFormat('dd mmm yyyy, hh:mm');
       sheet.hideColumns(16);
-      sheet.getRange('O2:O').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['New','Shortlisted','Interview','Offer','Hired','Not proceeding','Withdrawn'],true).setAllowInvalid(true).build());
+      sheet.getRange('O2:O').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['New','Resubmitted','Shortlisted','Interview','Offer','Hired','Not proceeding','Withdrawn'],true).setAllowInvalid(true).build());
     }else{
       sheet.setColumnWidth(3,190);sheet.setColumnWidth(4,230);sheet.setColumnWidth(8,240);sheet.setColumnWidth(9,380);
       sheet.getRange(2,9,Math.max(1,sheet.getMaxRows()-1),1).setWrap(true);
@@ -59,7 +59,7 @@ function polishQuantumLeaps() {
       sheet.hideColumns(12);
     }
     if(spec.statusCol){
-      var colors={Pending:['#FFF1D6','#765219'],Approved:['#E1F1E1','#275A31'],Closed:['#ECEEF2','#596170'],Rejected:['#FCE4E1','#922F2D'],New:['#E7E5FA','#4F46E5'],Shortlisted:['#E1F1E1','#275A31'],Interview:['#DEF0F7','#225D73'],Offer:['#FFF1D6','#765219'],Hired:['#CBEACA','#205429'],'Not proceeding':['#FCE4E1','#922F2D'],Withdrawn:['#ECEEF2','#596170']};
+      var colors={Pending:['#FFF1D6','#765219'],Approved:['#E1F1E1','#275A31'],Closed:['#ECEEF2','#596170'],Rejected:['#FCE4E1','#922F2D'],New:['#E7E5FA','#4F46E5'],Resubmitted:['#E7E5FA','#4F46E5'],Shortlisted:['#E1F1E1','#275A31'],Interview:['#DEF0F7','#225D73'],Offer:['#FFF1D6','#765219'],Hired:['#CBEACA','#205429'],'Not proceeding':['#FCE4E1','#922F2D'],Withdrawn:['#ECEEF2','#596170']};
       var rules=[];
       Object.keys(colors).forEach(function(status){rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(status).setBackground(colors[status][0]).setFontColor(colors[status][1]).setRanges([sheet.getRange(2,spec.statusCol,sheet.getMaxRows()-1,1)]).build());});
       sheet.setConditionalFormatRules(rules);

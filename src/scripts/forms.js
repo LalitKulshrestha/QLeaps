@@ -456,8 +456,12 @@ export function initForms() {
       reader.readAsDataURL(file);
     });
   }
+  // Saving a 5 MB CV to Drive can take well over 10 s, so poll for ~40 s
+  // before telling the user receipt is unconfirmed.
+  var RECEIPT_ATTEMPTS = 12,
+    RECEIPT_DELAY_MS = 3000;
   async function receipt(requestId) {
-    for (var attempt = 0; attempt < 5; attempt++) {
+    for (var attempt = 0; attempt < RECEIPT_ATTEMPTS; attempt++) {
       var result = await googleRead({
         action: 'receipt',
         request_id: requestId,
@@ -465,7 +469,7 @@ export function initForms() {
       if (result.status === 'success' || result.status === 'error')
         return result;
       await new Promise(function (resolve) {
-        setTimeout(resolve, 2000);
+        setTimeout(resolve, RECEIPT_DELAY_MS);
       });
     }
     return { status: 'pending' };

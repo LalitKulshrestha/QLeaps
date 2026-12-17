@@ -45,3 +45,12 @@ Replace Code.gs, run setupQuantumLeaps and update the existing deployment. Appli
 The jobs response advertises `candidate_details: true`. CVs are blocked by the new frontend until this flag is present, preventing silent data loss with an older deployment. Both CV and JD uploads use the same 5 MB maximum. Editorial feedback is kept in Submissions with its topic and role context in Message.
 
 The optional Polish.gs helper now formats all 21 Applications columns. Rerun it after setup if desired; it does not alter the webhook deployment. See the root RELEASE-CHECKLIST.md for the release order and verification steps.
+
+## Abuse limits and append-only applications — 7 December 2026
+
+Replace Code.gs (and optionally Polish.gs), then update the existing web-app deployment. No setup rerun or schema change is needed.
+
+- **Rate limits** (`QL_CONFIG` in Code.gs): at most 5 submissions per email per hour, 600 submissions and 150 file uploads across the whole site per 6-hour window. Idempotent retries of the same request are not counted. Over-limit visitors are asked to email contact@qleaps.in. Raise the limits if legitimate traffic grows; note that an attacker can exhaust the global caps, which deliberately trades availability for protection of Drive storage and the sheet.
+- **Append-only applications**: a candidate reapplying to the same job (same email and phone) now gets a new row with the same Application ID and status `Resubmitted`. Earlier rows and CVs are never overwritten, so someone who knows a candidate's email and phone can no longer replace their CV. Review the latest row per Application ID; delete superseded CVs according to your retention policy.
+- **Receipts** are looked up with TextFinder on the request-token columns instead of reading whole sheets.
+- The webhook still has no CAPTCHA. Adding Cloudflare Turnstile needs a site key and secret from your Cloudflare account; store the secret as a script property, never in Code.gs.

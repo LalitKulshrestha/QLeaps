@@ -11,14 +11,17 @@ class Sheet {
     const sheet=this;
     return {getValues(){return Array.from({length:numRows},(_,i)=>Array.from({length:numCols},(_,j)=>sheet.rows[row+i-1]?.[col+j-1]??''))},
       setValues(values){if(sheet.failWrite)throw new Error('Simulated sheet outage');values.forEach((cells,i)=>{sheet.rows[row+i-1]??=[];cells.forEach((v,j)=>sheet.rows[row+i-1][col+j-1]=v)});return this},
-      setValue(value){return this.setValues([[value]])}};
+      setValue(value){return this.setValues([[value]])},
+      getValue(){return sheet.rows[row-1]?.[col-1]??''},
+      // Minimal TextFinder: exact, case-sensitive cell match within this range.
+      createTextFinder(text){let exact=false;return {matchCase(v){exact=v;return this},matchEntireCell(){return this},findAll(){const hits=[],norm=v=>exact?v:v.toLowerCase();for(let i=0;i<numRows;i++)for(let j=0;j<numCols;j++)if(norm(String(sheet.rows[row+i-1]?.[col+j-1]??''))===norm(text))hits.push({getRow:()=>row+i});return hits}}}};
   }
   appendRow(row){if(this.failWrite)throw new Error('Simulated sheet outage');this.rows.push(row)}
 }
 const sheets=new Map();const props=new Map();const cache=new Map();const files=[];const folders=[];
 const ss={getSheetByName:name=>sheets.get(name),insertSheet(name){const sheet=new Sheet(name);sheets.set(name,sheet);return sheet}};
 let acquired=0,released=0;
-const ctx={Date,console:{error(){}},
+const ctx={Date,console:{error(){},warn(){}},
   SpreadsheetApp:{openById:()=>ss,flush(){},newDataValidation(){return {requireValueInList(){return this},setAllowInvalid(){return this},build(){return {}}}}},
   PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)})},
   CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v)})},
@@ -28,6 +31,8 @@ const ctx={Date,console:{error(){}},
   ContentService:{MimeType:{JSON:'json',JAVASCRIPT:'javascript'},createTextOutput(text){return {text,setMimeType(type){this.mime=type;return this}}}}
 };
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('google-apps-script/Code.gs','utf8'),ctx);
+// Functional checks below post far more than the abuse limits; those limits have their own tests at the end.
+const realLimits={...ctx.QL_CONFIG};Object.assign(ctx.QL_CONFIG,{maxSubmissionsPerEmail:1e6,maxSubmissionsPerWindow:1e6,maxUploadsPerWindow:1e6});
 const original=new Sheet('Submissions');original.rows=[['Date','Type','Name','Email','Phone','City','Role','URL','Message'],['Old','Candidate Application','Historical','old@example.com','9999999999','','','','']];sheets.set('Submissions',original);
 ctx.setupQuantumLeaps();assert.equal(original.rows[1][2],'Historical');assert.equal(original.rows[0][0],'Date');assert.equal(original.rows[0][9],'Job ID');assert.equal(folders[0].sharing[0],'private');
 function parse(out){return JSON.parse(out.text)}
@@ -41,7 +46,9 @@ const app={name:'Test candidate',email:'candidate@example.com',consent:'yes',act
 const application=post(app);assert.equal(application.status,'success');let apps=sheets.get('Applications');assert.equal(apps.rows[1][2],first.reference);assert.equal(apps.rows[1][3],'Copywriter');assert.equal(apps.rows[1][4],'Example agency');assert.equal(files[0].sharing[0],'private');assert.equal(files[0].sharing[1],'none');
 post(app);assert.equal(apps.rows.length,2);assert.equal(files.length,1,'retry must not upload twice');
 const second=post({...job,role:'Designer',request_id:'c'.repeat(32)});jobSheet.rows[2][2]='Approved';post({...app,job_id:second.reference,request_id:'d'.repeat(32)});assert.equal(apps.rows.length,3,'same candidate can apply to two jobs');
-const updated=post({...app,request_id:'e'.repeat(32)});assert.equal(updated.reference,application.reference);assert.equal(apps.rows.length,3);
+const originalRow=JSON.parse(JSON.stringify(apps.rows[1]));
+const updated=post({...app,name:'Someone else',request_id:'e'.repeat(32)});assert.equal(updated.reference,application.reference);assert.equal(apps.rows.length,4,'resubmission appends a row');
+assert.deepEqual(JSON.parse(JSON.stringify(apps.rows[1])),originalRow,'resubmission must never overwrite an earlier application or its CV');assert.equal(apps.rows[3][0],application.reference);assert.equal(apps.rows[3][14],'Resubmitted');assert.notEqual(apps.rows[3][12],originalRow[12]);
 const receipt=parse(ctx.doGet({parameter:{action:'receipt',request_id:'e'.repeat(32)}}));assert.equal(receipt.reference,application.reference);assert.ok(!JSON.stringify(receipt).includes('candidate@example.com'));assert.ok(!JSON.stringify(receipt).includes('drive.google.com'));
 jobSheet.rows[1][2]='Closed';assert.equal(post({...app,request_id:'f'.repeat(32)}).status,'error');assert.equal(files.length,3,'closed role must reject before uploading');
 jobSheet.rows[1][2]='Approved';jobSheet.rows[1][11]='2000-01-01';assert.equal(parse(ctx.doGet({parameter:{action:'jobs'}})).jobs.length,1,'expired roles must disappear');assert.equal(post({...app,request_id:'1'.repeat(32)}).status,'error');
@@ -83,4 +90,23 @@ console.log('PASS: candidate details, separate experience/notice, append-only mi
 
 const legacyReapply=post({...app,job_id:'',request_id:'da'.repeat(16)});
 assert.equal(legacyReapply.reference,detail.reference);
-assert.equal(apps.rows.find(r=>r[0]===detail.reference)[18],'60 Days','cached older clients must retain newer metadata');
+assert.equal(apps.rows.findLast(r=>r[0]===detail.reference)[18],'60 Days','cached older clients must retain newer metadata');
+assert.equal(apps.rows.filter(r=>r[0]===detail.reference).length,2);
+console.log('PASS: append-only resubmissions keep earlier rows and CVs intact.');
+
+// Abuse limits: per-email, global submissions and global uploads.
+Object.assign(ctx.QL_CONFIG,realLimits);cache.clear();
+const limited={...base,email:'limit@example.com',form_type:'Contact Inquiry',message:'Hello'};
+for(let i=0;i<realLimits.maxSubmissionsPerEmail;i++)assert.equal(post({...limited,request_id:crypto.randomBytes(16).toString('hex')}).status,'success');
+const blocked=post({...limited,request_id:crypto.randomBytes(16).toString('hex')});assert.equal(blocked.status,'error');assert.match(blocked.message,/^Please wait/);
+const retryId=crypto.randomBytes(16).toString('hex');cache.clear();ctx.QL_CONFIG.maxSubmissionsPerEmail=1;
+assert.equal(post({...limited,request_id:retryId}).status,'success');assert.equal(post({...limited,request_id:retryId}).status,'success','idempotent retry must not count against the limit');
+cache.clear();Object.assign(ctx.QL_CONFIG,{maxSubmissionsPerEmail:1e6,maxSubmissionsPerWindow:2});
+post({...limited,request_id:crypto.randomBytes(16).toString('hex')});post({...limited,email:'other@example.com',request_id:crypto.randomBytes(16).toString('hex')});
+const globalBlocked=post({...limited,email:'third@example.com',request_id:crypto.randomBytes(16).toString('hex')});assert.equal(globalBlocked.status,'error');assert.match(globalBlocked.message,/^Unable/);
+cache.clear();Object.assign(ctx.QL_CONFIG,{maxSubmissionsPerWindow:1e6,maxUploadsPerWindow:1});const filesBefore=files.length;
+assert.equal(post({...app,job_id:'',email:'up1@example.com',request_id:crypto.randomBytes(16).toString('hex')}).status,'success');
+const uploadBlocked=post({...app,job_id:'',email:'up2@example.com',request_id:crypto.randomBytes(16).toString('hex')});assert.equal(uploadBlocked.status,'error');assert.match(uploadBlocked.message,/^Unable/);assert.equal(files.length,filesBefore+1,'blocked upload must not reach Drive');
+assert.equal(post({...limited,email:'contact-ok@example.com',request_id:crypto.randomBytes(16).toString('hex')}).status,'success','upload cap must not block plain enquiries');
+assert.equal(acquired,released,'all acquired locks must be released');
+console.log('PASS: per-email, global submission and upload limits; idempotent retries are not counted.');

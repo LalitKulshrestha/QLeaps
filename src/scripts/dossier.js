@@ -1,6 +1,23 @@
 import { $, $$ } from './dom.js';
 import { reducedMotion } from './motion.js';
 import { DOSSIER_CANDIDATES } from '../data/dossier.js';
+// Dossier copy is rendered via HTML strings: escape every data value so the
+// markup stays safe even if this data later comes from a CMS or user input.
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[c];
+  });
+}
+function percent(value) {
+  var n = Number(value);
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
+}
 export function initDossierModal() {
   var activeIdx = 0,
     previousFocus = null,
@@ -94,17 +111,17 @@ export function initDossierModal() {
           '<div class="dossier-score-card">' +
           '<div class="dossier-score-header">' +
           '<span class="dossier-score-label">' +
-          s.label +
+          esc(s.label) +
           '</span>' +
           '<span class="dossier-score-val">' +
-          num +
+          esc(num) +
           ' <span class="dossier-score-denom">' +
-          den +
+          esc(den) +
           '</span></span>' +
           '</div>' +
           '<div class="dossier-meter">' +
           '<div class="dossier-meter-fill" style="width:' +
-          s.pct +
+          percent(s.pct) +
           '%"></div>' +
           '</div>' +
           '</div>'
@@ -117,10 +134,10 @@ export function initDossierModal() {
         return (
           '<div class="dossier-preflight-item">' +
           '<span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748B">' +
-          p.kicker +
+          esc(p.kicker) +
           '</span>' +
           '<span class="dossier-preflight-val">' +
-          p.val +
+          esc(p.val) +
           '</span>' +
           '</div>'
         );
@@ -129,7 +146,7 @@ export function initDossierModal() {
 
     var probesHtml = cand.diagnosticProbes
       .map(function (pr) {
-        return '<li style="margin-bottom:6px">' + pr + '</li>';
+        return '<li style="margin-bottom:6px">' + esc(pr) + '</li>';
       })
       .join('');
 
@@ -142,16 +159,16 @@ export function initDossierModal() {
       '<span style="font-size:12px;font-weight:700;color:#2563eb">Illustrative details</span>' +
       '</div>' +
       '<h2 style="margin:0;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:clamp(22px,2.8vw,28px);color:#0f172a">' +
-      cand.codeName +
+      esc(cand.codeName) +
       '</h2>' +
       '<p style="margin:0;font-size:14.5px;color:#475569">' +
-      cand.headline +
+      esc(cand.headline) +
       '</p>' +
       '</div>' +
       '<div style="display:flex;flex-direction:column;align-items:flex-end;background:#F8FAFC;border:1px solid #E2E8F0;padding:10px 18px;border-radius:16px;gap:2px">' +
       '<div style="display:flex;align-items:baseline;gap:4px">' +
       '<span style="font-family:\'Space Grotesk\',sans-serif;font-weight:800;font-size:28px;color:#2563eb">' +
-      cand.overallScore +
+      esc(cand.overallScore) +
       '</span>' +
       '<span style="font-size:14px;color:#64748B;font-weight:600">/ 10</span>' +
       '</div>' +
@@ -173,13 +190,13 @@ export function initDossierModal() {
       '<div class="dossier-commentary">' +
       '<span style="font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#2563eb">Quantum Leaps Partner Appraisal &amp; Context</span>' +
       '<p style="margin:0;font-size:14.5px;line-height:1.65;color:#1E293B">' +
-      cand.partnerCommentary +
+      esc(cand.partnerCommentary) +
       '</p>' +
       '</div>' +
       '<div class="dossier-tradeoff">' +
       '<span style="font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#D97706">Candid Tradeoff &amp; Executive Watchout</span>' +
       '<p style="margin:0;font-size:14px;line-height:1.6;color:#78350F">' +
-      cand.tradeoff +
+      esc(cand.tradeoff) +
       '</p>' +
       '</div>' +
       '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">' +

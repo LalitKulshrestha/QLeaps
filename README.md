@@ -34,7 +34,7 @@ The build publishes 29 static pages and fingerprinted browser bundles. Netlify u
 - `assets`: local fonts, imagery and video. `public/assets` links to this directory for Astro publication.
 - `google-apps-script`: existing private-upload/job/enquiry backend, separately deployed to Google.
 
-The earlier root HTML/CSS/JS entry points were replaced by these sources. The old `Quantum Leaps Website (3).html` export, `main.js` prototype and Netlify function source remain reference material only and are excluded from publication. Internal notes and tests are never copied into `dist`.
+The earlier root HTML/CSS/JS entry points were replaced by these sources. The old `Quantum Leaps Website (3).html` export, `main.js` prototype and `netlify/functions/lead.js` were removed (December 2026; still in git history). Netlify deploys anything in `netlify/functions/` automatically, so do not add function source there unless it is meant to be live; `tests/site-contracts.py` enforces this. Internal notes and tests are never copied into `dist`.
 
 ## Confidentiality and forms
 

@@ -1,6 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /google-apps-script/
-Disallow: /tests/
-Disallow: /netlify/
 Sitemap: https://qleaps.in/sitemap.xml
